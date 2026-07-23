@@ -1,3 +1,28 @@
+# ===========================
+# Spring Boot (Backend)
+# ===========================
+
+# Maven build output
+BackendCode/target/
+
+# Eclipse / STS
+BackendCode/.project
+BackendCode/.classpath
+BackendCode/.settings/
+BackendCode/.springBeans
+BackendCode/.sts4-cache/
+
+# IntelliJ IDEA
+BackendCode/.idea/
+BackendCode/*.iml
+
+# VS Code
+BackendCode/.vscode/
+
+# ===========================
+# React / Vite (Frontend)
+# ===========================
+
 # Dependencies
 Frontend/node_modules/
 
