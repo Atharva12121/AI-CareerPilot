@@ -4,14 +4,14 @@ Frontend/node_modules/
 # Environment variables
 Frontend/.env
 Frontend/.env.*
-Frontend/!.env.example
+!Frontend/.env.example
 
 # Build output
 Frontend/dist/
 Frontend/build/
 
 # Logs
-logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -27,7 +27,7 @@ pnpm-debug.log*
 Thumbs.db
 
 # Vite
-.vite/
+Frontend/.vite/
 
 # Coverage
-coverage/
+Frontend/coverage/
