@@ -8,17 +8,11 @@ import com.career.model.*;
 import com.career.repository.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import com.career.dto.EvaluationDto;
-import com.career.dto.QuestionResultDto;
-import com.career.dto.TestResultsResponse;
-import java.util.Map;
-import java.util.HashMap;
+
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.stream.Collectors;
-import com.career.dto.TestHistoryDto;
-import com.career.dto.FlaggedTestDto;
-import java.util.ArrayList;
 @Service
 public class MockTestService {
 
@@ -56,7 +50,7 @@ public class MockTestService {
         test.setTargetCompany(track == TestTrack.COMPANY_SPECIFIC ? request.getCompany() : null);
         test.setTargetRole(request.getRole());
         test.setStatus(TestStatus.IN_PROGRESS);
-        test.setStartedAt(LocalDateTime.now());
+        test.setStartedAt(Instant.now());
         test.setDuration(duration);
         test.setTotalQuestions(count);
         test.setAnsweredQuestions(0);
@@ -192,7 +186,7 @@ public class MockTestService {
         List<Question> allQuestions = questionRepository.findByMockTestIdOrderByOrderIndexAsc(testId);
         List<MockAnswer> answers = mockAnswerRepository.findByMockTestId(testId);
 
-        test.setSubmittedAt(LocalDateTime.now());
+       test.setSubmittedAt(Instant.now());
         test.setStatus(TestStatus.COMPLETED);
         test.setCompleted(true);
         mockTestRepository.save(test);
@@ -303,7 +297,7 @@ public class MockTestService {
         List<Question> allQuestions = questionRepository.findByMockTestIdOrderByOrderIndexAsc(testId);
         List<MockAnswer> answers = mockAnswerRepository.findByMockTestId(testId);
 
-        test.setSubmittedAt(LocalDateTime.now());
+        test.setSubmittedAt(Instant.now());
         test.setCompleted(terminationReason == null);
         test.setStatus(terminationReason != null ? TestStatus.TERMINATED_CHEATING : TestStatus.COMPLETED);
         test.setTerminationReason(terminationReason);
@@ -326,7 +320,7 @@ public class MockTestService {
         if (test == null || test.getStatus() != TestStatus.IN_PROGRESS) return;
         test.setStatus(TestStatus.ABANDONED);
         test.setTerminationReason("LEFT_PAGE");
-        test.setSubmittedAt(LocalDateTime.now());
+        test.setSubmittedAt(Instant .now());
         test.setCompleted(false);
         mockTestRepository.save(test);
     }

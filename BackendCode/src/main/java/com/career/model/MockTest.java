@@ -1,4 +1,5 @@
 package com.career.model;
+import java.time.Instant;
 import java.time.LocalDateTime;
 
 import com.career.enums.TestStatus;
@@ -26,8 +27,8 @@ public class MockTest {
     @Enumerated(EnumType.STRING)
     private TestStatus status;
 
-    private LocalDateTime startedAt;
-    private LocalDateTime submittedAt;
+	private Instant startedAt;
+	private Instant submittedAt;
     private Integer duration;
     private Integer totalQuestions;
     private Integer answeredQuestions;
@@ -96,22 +97,7 @@ public class MockTest {
 		this.status = status;
 	}
 
-	public LocalDateTime getStartedAt() {
-		return startedAt;
-	}
-
-	public void setStartedAt(LocalDateTime startedAt) {
-		this.startedAt = startedAt;
-	}
-
-	public LocalDateTime getSubmittedAt() {
-		return submittedAt;
-	}
-
-	public void setSubmittedAt(LocalDateTime submittedAt) {
-		this.submittedAt = submittedAt;
-	}
-
+	
 	public Integer getDuration() {
 		return duration;
 	}
@@ -166,7 +152,7 @@ public class MockTest {
 	}
 
 	public MockTest(Long id, TestTrack track, String targetCompany, String targetRole, TestStatus status,
-			LocalDateTime startedAt, LocalDateTime submittedAt, Integer duration, Integer totalQuestions,
+			Instant startedAt, Instant submittedAt, Integer duration, Integer totalQuestions,
 			Integer answeredQuestions, Boolean completed, Boolean proctoringPassed, User user) {
 		super();
 		this.id = id;
