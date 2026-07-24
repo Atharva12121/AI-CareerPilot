@@ -18,6 +18,7 @@ BackendCode/*.iml
 
 # VS Code
 BackendCode/.vscode/
+BackendCode/.env
 
 # ===========================
 # React / Vite (Frontend)
