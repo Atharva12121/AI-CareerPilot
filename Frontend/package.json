@@ -16,5 +16,10 @@
     "recharts": "^3.9.2",
     "three": "latest",
     "vite": "latest"
-  }
+  }, "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
 }
