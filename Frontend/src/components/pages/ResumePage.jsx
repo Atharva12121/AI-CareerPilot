@@ -12,7 +12,7 @@ import { ROLE_OPTIONS } from "./resume/constants";
 const MAX_FILE_SIZE_MB = 2;
 const MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024;
 
-const BACKEND_URL =  import.meta.env.VITE_APP_Backend|| "http://localhost:8081";
+const BACKEND_URL =  import.meta.env.VITE_APP_Backend;
 const RESUME_API = `${BACKEND_URL}/api/resume`;
 
 function getStoredUserId() {

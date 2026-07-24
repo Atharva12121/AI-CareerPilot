@@ -4,7 +4,7 @@ import { CheckCircle2, XCircle, ChevronDown, Home, RotateCcw } from "lucide-reac
 import PageShell from "../ui/PageShell";
 import SectionIntro from "../ui/SectionIntro";
 
-const BACKEND_URL =  import.meta.env.VITE_APP_Backend || "http://localhost:8081";
+const BACKEND_URL =  import.meta.env.VITE_APP_Backend;
 
 function ScoreRing({ score, size = 120 }) {
   const radius = (size - 12) / 2;

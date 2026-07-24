@@ -73,7 +73,8 @@ export default function App() {
   const isDark = theme === "dark";
   const isAuthenticated = Boolean(authState?.user);
   const currentPage = getPageFromPath(location.pathname);
-  const BACKEND_URL =  import.meta.env.VITE_APP_Backend || "http://localhost:8081";
+  
+  const BACKEND_URL =  import.meta.env.VITE_APP_Backend;
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
