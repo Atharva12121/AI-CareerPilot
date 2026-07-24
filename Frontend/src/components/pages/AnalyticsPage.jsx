@@ -5,7 +5,7 @@ import SectionIntro from "../ui/SectionIntro";
 import ProgressBar from "../ui/ProgressBar";
 import { ShieldAlert, LogOut, Eye } from "lucide-react";
 // const [violationStats, setViolationStats] = useState(null);
-const BACKEND_URL = "http://localhost:8081"|| import.meta.env.VITE_APP_Backend;
+const BACKEND_URL = import.meta.env.VITE_APP_Backend ||"http://localhost:8081";
 
 
 function getStoredUserId() {

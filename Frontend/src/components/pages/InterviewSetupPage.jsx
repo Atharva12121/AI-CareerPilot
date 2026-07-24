@@ -7,7 +7,7 @@ import StatusMessage from "../ui/StatusMessage";
 import LoadingOverlay from "../ui/LoadingOverlay";
 import { useFlash } from "../ui/FlashMessageContext";
 
-const BACKEND_URL = "http://localhost:8081"|| import.meta.env.VITE_APP_Backend;
+const BACKEND_URL =  import.meta.env.VITE_APP_Backend;
 const MAX_FILE_SIZE = 2 * 1024 * 1024;
 
 function getStoredUserId() {
@@ -56,61 +56,93 @@ export default function InterviewSetupPage({ navigate }) {
   const [checkingConflict, setCheckingConflict] = useState(false);
   const { showFlash } = useFlash();
 
-  useEffect(() => {
-    const fetchResumes = async () => {
-      setResumesLoading(true);
-      try {
-        const userId = getStoredUserId();
-        if (!userId) return;
-        const response = await fetch(`${BACKEND_URL}/api/resume/list?userId=${encodeURIComponent(userId)}`);
-        const data = await response.json().catch(() => []);
-        if (response.ok && Array.isArray(data)) {
-          const sorted = [...data].sort((a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt));
-          setResumes(sorted);
-          if (sorted.length === 1) setSelectedResumeId(sorted[0].id);
-          else if (sorted.length > 1) setSelectedResumeId(sorted[0].id); // default to latest, still changeable
-        }
-      } catch {
-        // silent — resume step will just show upload option
-      } finally {
-        setResumesLoading(false);
+  const fetchResumes = useCallback(async () => {
+  setResumesLoading(true);
+
+  try {
+    const userId = getStoredUserId();
+    if (!userId) return;
+
+    const response = await fetch(
+      `${BACKEND_URL}/api/resume/list?userId=${encodeURIComponent(userId)}`
+    );
+
+    const data = await response.json().catch(() => []);
+
+    if (response.ok && Array.isArray(data)) {
+      const sorted = [...data].sort(
+        (a, b) => new Date(b.uploadedAt) - new Date(a.uploadedAt)
+      );
+
+      setResumes(sorted);
+
+      if (sorted.length > 0) {
+        setSelectedResumeId(sorted[0].id);
+      } else {
+        setSelectedResumeId(null);
       }
-    };
-    fetchResumes();
-  }, []);
+    }
+  } catch {
+    // Silent
+  } finally {
+    setResumesLoading(false);
+  }
+}, []);
+
+useEffect(() => {
+  fetchResumes();
+}, [fetchResumes]);
 
   const auto_uploadResume = async (file) => {
-    if (!file) return;
-    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
-      setUploadError("Only PDF files are supported.");
-      return;
-    }
-    if (file.size > MAX_FILE_SIZE) {
-      setUploadError(`File is too large (${(file.size / (1024 * 1024)).toFixed(1)}MB). Max size is 2MB.`);
-      return;
+  if (!file) return;
+
+  if (
+    file.type !== "application/pdf" &&
+    !file.name.toLowerCase().endsWith(".pdf")
+  ) {
+    setUploadError("Only PDF files are supported.");
+    return;
+  }
+
+  if (file.size > MAX_FILE_SIZE) {
+    setUploadError(
+      `File is too large (${(file.size / (1024 * 1024)).toFixed(
+        1
+      )}MB). Max size is 2MB.`
+    );
+    return;
+  }
+
+  setUploadError("");
+  setUploadingResume(true);
+
+  try {
+    const userId = getStoredUserId();
+
+    const formData = new FormData();
+    formData.append("file", file);
+    formData.append("userId", userId);
+
+    const response = await fetch(`${BACKEND_URL}/api/resume/save`, {
+      method: "POST",
+      body: formData,
+    });
+
+    const data = await response.json().catch(() => ({}));
+
+    if (!response.ok) {
+      throw new Error(data.message || "Could not save resume.");
     }
 
-    setUploadError("");
-    setUploadingResume(true);
-    try {
-      const userId = getStoredUserId();
-      const formData = new FormData();
-      formData.append("file", file);
-      formData.append("userId", userId);
+    // Reload resumes from database
+    await fetchResumes();
 
-      const response = await fetch(`${BACKEND_URL}/api/resume/save`, { method: "POST", body: formData });
-      const data = await response.json().catch(() => ({}));
-      if (!response.ok) throw new Error(data.message || "Could not save resume.");
-
-      const newResume = { id: data.id, fileName: data.fileName || file.name, uploadedAt: new Date().toISOString() };
-      setResumes((current) => [newResume, ...current]);
-      setSelectedResumeId(newResume.id);
-    } catch (err) {
-      setUploadError(err.message || "Could not upload resume.");
-    } finally {
-      setUploadingResume(false);
-    }
-  };
+  } catch (err) {
+    setUploadError(err.message || "Could not upload resume.");
+  } finally {
+    setUploadingResume(false);
+  }
+};  
 
   const handleFileChange = (e) => {
     const file = e.target.files?.[0];

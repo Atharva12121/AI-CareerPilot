@@ -6,7 +6,7 @@ import LoadingOverlay from "../../ui/LoadingOverlay";
 import StatusMessage from "../../ui/StatusMessage";
 import { jsPDF } from "jspdf";
 
-const BACKEND_URL = "http://localhost:8081"|| import.meta.env.VITE_APP_Backend;
+const BACKEND_URL = import.meta.env.VITE_APP_Backend|| "http://localhost:8081" ;
 const JOBS_PER_PAGE = 12;
 const FETCH_RESULTS = 150;
 

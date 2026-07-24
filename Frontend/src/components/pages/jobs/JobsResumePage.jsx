@@ -6,7 +6,7 @@ import LoadingOverlay from "../../ui/LoadingOverlay";
 import StatusMessage from "../../ui/StatusMessage";
 import SavedResumesPanel from "../resume/SavedResumesPanel";
 
-const BACKEND_URL = "http://localhost:8081"|| import.meta.env.VITE_APP_Backend;
+const BACKEND_URL = import.meta.env.VITE_APP_Backend || "http://localhost:8081";
 const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
 
 function getStoredUserId() {

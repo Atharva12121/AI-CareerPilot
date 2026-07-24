@@ -6,7 +6,7 @@ import StatusMessage from "../ui/StatusMessage";
 import LoadingOverlay from "../ui/LoadingOverlay";
 import { useFlash } from "../ui/FlashMessageContext";
 
-const BACKEND_URL = "http://localhost:8081" || import.meta.env.VITE_APP_Backend;
+const BACKEND_URL =  import.meta.env.VITE_APP_Backend;
 
 function isFullscreenSupported() {
   return Boolean(
@@ -47,15 +47,23 @@ export default function MockTestPage({ navigate }) {
   const [testStarted, setTestStarted] = useState(false);
   const [terminating, setTerminating] = useState(false);
 
-  const computeInitialSecondsLeft = () => {
-    if (!initialData) return 0;
-    const durationSeconds = (initialData.duration || 30) * 60;
-    if (!initialData.startedAt) return durationSeconds;
-    const startedAtMs = new Date(initialData.startedAt).getTime();
-    const elapsedSeconds = Math.floor((Date.now() - startedAtMs) / 1000);
-    const remaining = durationSeconds - elapsedSeconds;
-    return remaining > 0 ? remaining : 0;
-  };
+const computeInitialSecondsLeft = () => {
+  if (!initialData) return 0;
+  const durationSeconds = (initialData.duration || 30) * 60;
+  if (!initialData.startedAt) return durationSeconds;
+
+  // Defensive: if the backend sent a timezone-less LocalDateTime string,
+  // treat it as UTC explicitly rather than letting the browser guess local time.
+  let startedAtString = initialData.startedAt;
+  if (!startedAtString.endsWith("Z") && !startedAtString.includes("+")) {
+    startedAtString += "Z";
+  }
+
+  const startedAtMs = new Date(startedAtString).getTime();
+  const elapsedSeconds = Math.floor((Date.now() - startedAtMs) / 1000);
+  const remaining = durationSeconds - elapsedSeconds;
+  return remaining > 0 ? remaining : 0;
+};
 
   const [secondsLeft, setSecondsLeft] = useState(computeInitialSecondsLeft);
   const currentQuestion = questions[currentIndex];
