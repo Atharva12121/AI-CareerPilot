@@ -21,6 +21,7 @@ import { useFlash } from "./components/ui/FlashMessageContext.jsx";
 import JobsSearchPage from "./components/pages/jobs/JobsSearchPage.jsx";
 import JobResultsPage from "./components/pages/jobs/JobResultsPage";
 import VideoPlayerPage from "./components/pages/VideoPlayerPage.jsx" // ADDED
+import LoadingOverlay from "./components/ui/LoadingOverlay";
 
 
 const pages = new Set([
@@ -55,8 +56,10 @@ function getPageFromPath(pathname) {
 }
 
 export default function App() {
-  const [theme, setTheme] = useState(() => localStorage.getItem("elevate-theme") || "dark");
+  const [theme, setTheme] = useState(() => localStorage.getItem("elevate-theme") || "light");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+
   const [authState, setAuthState] = useState(() => {
     try {
       return JSON.parse(localStorage.getItem("careerprep-auth") || "null");
@@ -134,65 +137,110 @@ export default function App() {
     navigate(`/${nextPage}`);
   };
 
-  const handleAuthSubmit = async (formData, mode) => {
-    const endpoint = mode === "login" ? "login" : "signup";
-    const payload = mode === "login"
-      ? { email: formData.email, password: formData.password }
-      : { name: formData.name, email: formData.email, password: formData.password };
+ const handleAuthSubmit = async (formData, mode) => {
+  const endpoint = mode === "login" ? "login" : "signup";
 
-    try {
-      const response = await fetch(`${BACKEND_URL}/${endpoint}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
+  const payload =
+    mode === "login"
+      ? {
+          email: formData.email,
+          password: formData.password,
+        }
+      : {
+          name: formData.name,
+          email: formData.email,
+          password: formData.password,
+        };
 
-      const data = await response.json().catch(() => ({}));
+  setLoading(true);
 
-      if (!response.ok) {
-        const authError = data.message || "Authentication failed. Please try again.";
-        setAuthMessage(authError);
-        showFlash(authError, "error");
-        return;
-      }
+  try {
+    const response = await fetch(`${BACKEND_URL}/${endpoint}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify(payload),
+    });
 
-      if (mode === "signup") {
-        const authSuccess = "Account created! Please log in.";
-        setAuthMessage(authSuccess);
-        showFlash(authSuccess, "success");
-        navigate("/login");
-        return;
-      }
+    const data = await response.json().catch(() => ({}));
 
-      const profile = {
-        id: data.id || data.userId || data.user?.id,
-        name: data.name || data.user?.name,
-        email: data.email || data.user?.email,
-      };
+    if (!response.ok) {
+      const authError =
+        data.message || "Authentication failed. Please try again.";
 
-      if (!profile.id) {
-        const invalidProfileMsg = "Login succeeded, but user id was not returned by backend.";
-        setAuthMessage(invalidProfileMsg);
-        showFlash(invalidProfileMsg, "error");
-        return;
-      }
-
-      const nextAuthState = { user: profile, token: data.token || null };
-
-      localStorage.setItem("careerprep-auth", JSON.stringify(nextAuthState));
-      localStorage.setItem("userId", String(profile.id));
-
-      setAuthState(nextAuthState);
-      const signedInMsg = "Signed in successfully.";
-      setAuthMessage(signedInMsg);
-      showFlash(signedInMsg, "success");
-      navigate("/home");
-    } catch (error) {
-      const networkMsg = "Could not reach the server. Please try again shortly.";
-      setAuthMessage(networkMsg);
-      showFlash(networkMsg, "error");
+      setAuthMessage(authError);
+      showFlash(authError, "error");
+      setLoading(false);
+      return;
     }
-  };
+
+    // ---------------- SIGN UP ----------------
+    if (mode === "signup") {
+      const authSuccess = "Account created successfully! Please log in.";
+
+      setAuthMessage(authSuccess);
+      showFlash(authSuccess, "success");
+
+      // Small delay so the user sees the loading overlay
+      setTimeout(() => {
+        setLoading(false);
+        navigate("/login");
+      }, 500);
+
+      return;
+    }
+
+    // ---------------- LOGIN ----------------
+    const profile = {
+      id: data.id || data.userId || data.user?.id,
+      name: data.name || data.user?.name,
+      email: data.email || data.user?.email,
+    };
+
+    if (!profile.id) {
+      const invalidProfileMsg =
+        "Login succeeded, but user id was not returned by backend.";
+
+      setAuthMessage(invalidProfileMsg);
+      showFlash(invalidProfileMsg, "error");
+      setLoading(false);
+      return;
+    }
+
+    const nextAuthState = {
+      user: profile,
+      token: data.token || null,
+    };
+
+    localStorage.setItem(
+      "careerprep-auth",
+      JSON.stringify(nextAuthState)
+    );
+    localStorage.setItem("userId", String(profile.id));
+
+    setAuthState(nextAuthState);
+
+    const signedInMsg = "Signed in successfully.";
+
+    setAuthMessage(signedInMsg);
+    showFlash(signedInMsg, "success");
+
+    // Small delay so the loading animation feels smooth
+    setTimeout(() => {
+      setLoading(false);
+      navigate("/home");
+    }, 500);
+
+  } catch (error) {
+    const networkMsg =
+      "Could not reach the server. Please try again shortly.";
+
+    setAuthMessage(networkMsg);
+    showFlash(networkMsg, "error");
+    setLoading(false);
+  }
+};
 
   const handleLogout = () => {
     localStorage.removeItem("careerprep-auth");
@@ -206,6 +254,15 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      {loading && (
+      <LoadingOverlay
+        message={
+          location.pathname === "/login"
+            ? "Signing you in..."
+            : "Creating your account..."
+        }
+      />
+    )}
       <div className="ambient-grid" />
       <div className="noise-layer" />
      <header className={`topbar ${currentPage === "mock-test" ? "topbar-locked" : ""}`}>
